@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/Accueil", "destination": "/", "permanent": true },
+    { "source": "/Accueil-2", "destination": "/", "permanent": true },
+    { "source": "/Contact", "destination": "/#contact", "permanent": true },
+    { "source": "/Contactez-nous", "destination": "/#contact", "permanent": true }
+  ]
+}
