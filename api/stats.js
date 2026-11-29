@@ -31,7 +31,8 @@ module.exports = async (req, res) => {
 
   async function q(params, dataset) {
     const u = new URL('https://api.vercel.com/v1/query/web-analytics/' + (dataset || 'visits') + '/aggregate');
-    const all = Object.assign({ slug, projectId, since: d(since), until: d(until) }, params);
+    const untilQ = new Date(until.getTime() + 86400000);
+    const all = Object.assign({ slug, projectId, since: d(since), until: d(untilQ) }, params);
     for (const k in all) u.searchParams.set(k, all[k]);
     const r = await fetch(u, { headers: { Authorization: 'Bearer ' + token } });
     const body = await r.json().catch(() => ({}));

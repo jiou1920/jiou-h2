@@ -113,6 +113,7 @@ summary{cursor:pointer;color:#2B6A99}
         <div id="lectureBox" style="margin-top:12px"></div>
       </div>
     </div>
+    <details style="margin-top:16px"><summary>Données brutes (diagnostic)</summary><pre id="raw" style="white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid #DCE6EE;border-radius:8px;padding:12px;max-height:320px;overflow:auto"></pre></details>
   </section>
 </main>
 
@@ -143,12 +144,13 @@ summary{cursor:pointer;color:#2B6A99}
     var rows=[],start=new Date(b.since+'T00:00:00Z'),end=new Date(b.until+'T00:00:00Z');
     for(var t=start.getTime();t<=end.getTime();t+=86400000){var k=new Date(t).toISOString().slice(0,10);var r=map[k]||{};rows.push({k:k,v:r.visitors||0,p:r.pageviews||0})}
     var tv=0,tp=0;rows.forEach(function(r){tv+=r.v;tp+=r.p});
-    var co=(b.countries||[]).filter(function(c){return c.country&&c.country!=='Others'});
+    (b.countries||[]).forEach(function(c){c.country=keyOf(c,'country')});var co=(b.countries||[]).filter(function(c){return c.country&&c.country!=='Others'});
     $('kVis').textContent=nf.format(tv);$('kPv').textContent=nf.format(tp);$('kCo').textContent=nf.format(co.length);
     var fmt=function(k){var d=new Date(k+'T00:00:00Z');return d.toLocaleDateString('fr-CH',{day:'numeric',month:'short',timeZone:'UTC'})};
     $('range').textContent='Du '+fmt(b.since)+' au '+fmt(b.until);
     $('dayRows').innerHTML=rows.slice().reverse().map(function(r){return '<tr><td>'+fmt(r.k)+'</td><td class="n">'+nf.format(r.v)+'</td><td class="n">'+nf.format(r.p)+'</td></tr>'}).join('');
     drawChart(rows,fmt);
+    try{$('raw').textContent=JSON.stringify({countries:b.countries,reading:b.reading,readingError:b.readingError,days:(b.days||[]).slice(-3)},null,1)}catch(e){}
     var rd=b.reading||null;
     funnel('tempsBox',rd&&rd.temps,['10 s','30 s','1 min','3 min'],['10 secondes','30 secondes','1 minute','3 minutes'],tv,b.readingError);
     funnel('lectureBox',rd&&rd.lecture,['1 · La thèse','2 · Investisseur','3 · Contact'],['La thèse','Section investisseur','Contact (fin)'],tv,b.readingError);
@@ -162,10 +164,12 @@ summary{cursor:pointer;color:#2B6A99}
   }
 
 
+
+  function keyOf(r,pref){if(!r)return '';if(r[pref]!=null&&typeof r[pref]!=='object')return String(r[pref]);for(var k in r){if(k.indexOf(pref)===0&&typeof r[k]==='string')return r[k]}if(r.eventData&&typeof r.eventData==='object'){for(var j in r.eventData)return String(r.eventData[j])}for(var k2 in r){if(typeof r[k2]==='string'&&k2!=='timestamp')return r[k2]}return ''}
   function funnel(boxId,rows,order,labels,total,err){
     var box=$(boxId);
     if(!rows){box.innerHTML='<p class="muted">Pas encore disponible'+(err?' ('+esc(err)+')':'')+'. Cette mesure nécessite le plan Pro de Vercel.</p>';return}
-    var m={};rows.forEach(function(r){m[r.eventData]=r.visitors||r.count||0});
+    var m={};rows.forEach(function(r){m[keyOf(r,'eventData')]=r.visitors||r.count||0});
     box.innerHTML=order.map(function(k,i){var v=m[k]||0,pc=total?Math.round(v/total*100):0;
       return '<div class="funnel"><div>'+labels[i]+'</div><div class="track"><div class="fill" style="width:'+Math.min(100,Math.max(v?2:0,pc))+'%"></div></div><div class="n"><strong>'+nf.format(v)+'</strong> · '+pc+' %</div></div>'}).join('');
   }
