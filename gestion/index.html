@@ -104,12 +104,12 @@ summary{cursor:pointer;color:#2B6A99}
     <div class="grid2" style="margin-top:16px">
       <div class="card">
         <h3 style="font-size:18px">Temps passé sur la page</h3>
-        <div class="muted">Visiteurs restés au moins…</div>
+        <div class="muted">Pages vues où le lecteur est resté au moins…</div>
         <div id="tempsBox" style="margin-top:12px"></div>
       </div>
       <div class="card">
         <h3 style="font-size:18px">Profondeur de lecture</h3>
-        <div class="muted">Visiteurs arrivés jusqu'à…</div>
+        <div class="muted">Pages vues lues jusqu'à…</div>
         <div id="lectureBox" style="margin-top:12px"></div>
       </div>
     </div>
@@ -152,8 +152,8 @@ summary{cursor:pointer;color:#2B6A99}
     drawChart(rows,fmt);
     try{$('raw').textContent=JSON.stringify({countries:b.countries,reading:b.reading,readingError:b.readingError,days:(b.days||[]).slice(-3)},null,1)}catch(e){}
     var rd=b.reading||null;
-    funnel('tempsBox',rd&&rd.temps,['10 s','30 s','1 min','3 min'],['10 secondes','30 secondes','1 minute','3 minutes'],tv,b.readingError);
-    funnel('lectureBox',rd&&rd.lecture,['1 · La thèse','2 · Investisseur','3 · Contact'],['La thèse','Section investisseur','Contact (fin)'],tv,b.readingError);
+    funnel('tempsBox',rd&&rd.temps,['10 s','30 s','1 min','3 min'],['10 secondes','30 secondes','1 minute','3 minutes'],tp,b.readingError);
+    funnel('lectureBox',rd&&rd.lecture,['1 · La thèse','2 · Investisseur','3 · Contact'],['La thèse','Section investisseur','Contact (fin)'],tp,b.readingError);
     var cs=(b.countries||[]).slice().sort(function(a,c){if(a.country==='Others')return 1;if(c.country==='Others')return -1;return (c.visitors||0)-(a.visitors||0)||(c.pageviews||0)-(a.pageviews||0)});
     var max=Math.max.apply(null,cs.map(function(c){return c.visitors||0}).concat([1]));
     $('coRange').textContent='Sur la période : '+$('range').textContent.toLowerCase();
@@ -169,8 +169,8 @@ summary{cursor:pointer;color:#2B6A99}
   function funnel(boxId,rows,order,labels,total,err){
     var box=$(boxId);
     if(!rows){box.innerHTML='<p class="muted">Pas encore disponible'+(err?' ('+esc(err)+')':'')+'. Cette mesure nécessite le plan Pro de Vercel.</p>';return}
-    var m={};rows.forEach(function(r){m[keyOf(r,'eventData')]=r.visitors||r.count||0});
-    box.innerHTML=order.map(function(k,i){var v=m[k]||0,pc=total?Math.round(v/total*100):0;
+    var m={};rows.forEach(function(r){m[keyOf(r,'eventData')]=(r.count!=null?r.count:r.visitors)||0});
+    box.innerHTML=order.map(function(k,i){var v=m[k]||0,pc=total?Math.min(100,Math.round(v/total*100)):0;
       return '<div class="funnel"><div>'+labels[i]+'</div><div class="track"><div class="fill" style="width:'+Math.min(100,Math.max(v?2:0,pc))+'%"></div></div><div class="n"><strong>'+nf.format(v)+'</strong> · '+pc+' %</div></div>'}).join('');
   }
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
