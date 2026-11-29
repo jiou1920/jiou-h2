@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>jiou — Gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F3F7FA;color:#14303F}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;margin:0}
+button,input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:24px}
+header{background:#2B6A99;color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px}
+.btn{border:0;border-radius:8px;padding:10px 18px;cursor:pointer;min-height:44px}
+.btn-main{background:#3DD68C;color:#0D3346;font-weight:600}
+.btn-ghost{background:transparent;color:#fff;border:1px solid #A9C7DE}
+.card{background:#fff;border:1px solid #DCE6EE;border-radius:12px;padding:24px}
+#login{max-width:420px;margin:80px auto}
+#login label{display:block;font-weight:600;margin:16px 0 8px}
+#login input{width:100%;padding:12px;border:1px solid #B8CAD8;border-radius:8px}
+.err{color:#B3261E;margin-top:12px;min-height:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 16px}
+.tab{background:#fff;border:1px solid #DCE6EE;color:#14303F;border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{background:#2B6A99;color:#fff;border-color:#2B6A99}
+.tab[disabled]{color:#6B7F8C;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.periods{display:flex;gap:4px;background:#fff;border:1px solid #DCE6EE;border-radius:10px;padding:4px}
+.periods button{background:transparent;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;color:#14303F;min-height:36px}
+.periods button[aria-pressed="true"]{background:#E3EEF6;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.kpi .v{font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;margin-top:6px}
+.kpi .l{color:#4A6070;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.muted{color:#4A6070;font-size:14px}
+#chart{position:relative;margin-top:16px}
+#tip{position:absolute;pointer-events:none;background:#14303F;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #EEF3F7}
+th{color:#4A6070;font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:0 4px 4px 0;background:#2B6A99}
+details{margin-top:12px}
+summary{cursor:pointer;color:#2B6A99}
+.hidden{display:none}
+.funnel{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF3F7;font-size:14px}
+.funnel .track{background:#EEF3F7;border-radius:4px;height:10px}
+.funnel .fill{background:#2B6A99;height:10px;border-radius:0 4px 4px 0}
+.funnel .n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">jiou · gestion</div><button class="btn btn-ghost hidden" id="logout" type="button">Se déconnecter</button></div></header>
+
+<main class="wrap">
+  <form id="login" class="card" autocomplete="on">
+    <h1 style="font-size:26px">Espace de gestion</h1>
+    <p class="muted">Accès réservé.</p>
+    <label for="pw">Mot de passe</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn btn-main" type="submit" style="width:100%;margin-top:8px">Entrer</button>
+  </form>
+
+  <section id="app" class="hidden">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" type="button">Statistiques</button>
+      <button class="tab" role="tab" aria-selected="false" type="button" disabled title="Bientôt">Investisseurs (bientôt)</button>
+    </div>
+
+    <div class="row">
+      <h2 style="font-size:24px">Visites du site</h2>
+      <div class="periods" role="group" aria-label="Période">
+        <button type="button" data-d="7">7 jours</button>
+        <button type="button" data-d="30" aria-pressed="true">30 jours</button>
+        <button type="button" data-d="90">90 jours</button>
+      </div>
+    </div>
+    <div class="err" id="appErr" role="alert"></div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="l">Visiteurs</div><div class="v" id="kVis">–</div></div>
+      <div class="card kpi"><div class="l">Pages vues</div><div class="v" id="kPv">–</div></div>
+      <div class="card kpi"><div class="l">Pays différents</div><div class="v" id="kCo">–</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3 style="font-size:18px">Visiteurs par jour</h3>
+        <div class="muted" id="range"></div>
+        <div id="chart"><svg id="svg" width="100%" height="220" role="img" aria-label="Visiteurs par jour"></svg><div id="tip"></div></div>
+        <details><summary>Voir le tableau</summary><table><thead><tr><th>Jour</th><th class="n">Visiteurs</th><th class="n">Pages vues</th></tr></thead><tbody id="dayRows"></tbody></table></details>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">Visiteurs par pays</h3>
+        <div class="muted" id="coRange"></div>
+        <table style="margin-top:12px"><thead><tr><th class="n" style="width:28px">#</th><th>Pays</th><th class="n">Visiteurs</th><th class="n">Pages vues</th><th style="width:28%"></th></tr></thead><tbody id="coRows"></tbody></table>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h3 style="font-size:18px">Temps passé sur la page</h3>
+        <div class="muted">Visiteurs restés au moins…</div>
+        <div id="tempsBox" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">Profondeur de lecture</h3>
+        <div class="muted">Visiteurs arrivés jusqu'à…</div>
+        <div id="lectureBox" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY='jiou_gestion_pw', days=30, last=null;
+  var $=function(id){return document.getElementById(id)};
+  var nf=new Intl.NumberFormat('fr-CH');
+  var names; try{names=new Intl.DisplayNames(['fr'],{type:'region'})}catch(e){}
+  function store(){try{return sessionStorage}catch(e){return null}}
+  function getPw(){var s=store();return s?s.getItem(KEY):window.__pw}
+  function setPw(v){var s=store();if(s){v?s.setItem(KEY,v):s.removeItem(KEY)}window.__pw=v}
+
+  function load(){
+    $('appErr').textContent='';
+    return fetch('/api/stats?days='+days,{headers:{'x-gestion-password':getPw()||''}})
+      .then(function(r){return r.json().then(function(b){return {ok:r.ok,status:r.status,b:b}})})
+      .then(function(x){
+        if(x.status===401){setPw(null);show(false);$('loginErr').textContent=x.b.error||'Mot de passe incorrect.';return}
+        if(!x.ok){show(true);$('appErr').textContent=x.b.error||'Erreur';return}
+        show(true);last=x.b;render(x.b);
+      }).catch(function(){$('appErr').textContent='Impossible de joindre le serveur.'});
+  }
+  function show(inApp){$('login').classList.toggle('hidden',inApp);$('app').classList.toggle('hidden',!inApp);$('logout').classList.toggle('hidden',!inApp)}
+
+  function render(b){
+    var map={};(b.days||[]).forEach(function(r){map[(r.timestamp||'').slice(0,10)]=r});
+    var rows=[],start=new Date(b.since+'T00:00:00Z'),end=new Date(b.until+'T00:00:00Z');
+    for(var t=start.getTime();t<=end.getTime();t+=86400000){var k=new Date(t).toISOString().slice(0,10);var r=map[k]||{};rows.push({k:k,v:r.visitors||0,p:r.pageviews||0})}
+    var tv=0,tp=0;rows.forEach(function(r){tv+=r.v;tp+=r.p});
+    var co=(b.countries||[]).filter(function(c){return c.country&&c.country!=='Others'});
+    $('kVis').textContent=nf.format(tv);$('kPv').textContent=nf.format(tp);$('kCo').textContent=nf.format(co.length);
+    var fmt=function(k){var d=new Date(k+'T00:00:00Z');return d.toLocaleDateString('fr-CH',{day:'numeric',month:'short',timeZone:'UTC'})};
+    $('range').textContent='Du '+fmt(b.since)+' au '+fmt(b.until);
+    $('dayRows').innerHTML=rows.slice().reverse().map(function(r){return '<tr><td>'+fmt(r.k)+'</td><td class="n">'+nf.format(r.v)+'</td><td class="n">'+nf.format(r.p)+'</td></tr>'}).join('');
+    drawChart(rows,fmt);
+    var rd=b.reading||null;
+    funnel('tempsBox',rd&&rd.temps,['10 s','30 s','1 min','3 min'],['10 secondes','30 secondes','1 minute','3 minutes'],tv,b.readingError);
+    funnel('lectureBox',rd&&rd.lecture,['1 · La thèse','2 · Investisseur','3 · Contact'],['La thèse','Section investisseur','Contact (fin)'],tv,b.readingError);
+    var cs=(b.countries||[]).slice().sort(function(a,c){if(a.country==='Others')return 1;if(c.country==='Others')return -1;return (c.visitors||0)-(a.visitors||0)||(c.pageviews||0)-(a.pageviews||0)});
+    var max=Math.max.apply(null,cs.map(function(c){return c.visitors||0}).concat([1]));
+    $('coRange').textContent='Sur la période : '+$('range').textContent.toLowerCase();
+    $('coRows').innerHTML=cs.length?cs.map(function(c,idx){
+      var n=c.country==='Others'?'Autres':(names&&c.country?(names.of(c.country)||c.country):c.country||'Inconnu');
+      return '<tr><td class="n" style="color:#6B7F8C">'+(c.country==='Others'?'':(idx+1))+'</td><td>'+n+'</td><td class="n"><strong>'+nf.format(c.visitors||0)+'</strong></td><td class="n">'+nf.format(c.pageviews||0)+'</td><td><div class="bar" style="width:'+Math.max(2,Math.round((c.visitors||0)/max*100))+'%"></div></td></tr>'}).join('')
+      :'<tr><td colspan="5" class="muted">Aucune visite enregistrée pour cette période.</td></tr>';
+  }
+
+
+  function funnel(boxId,rows,order,labels,total,err){
+    var box=$(boxId);
+    if(!rows){box.innerHTML='<p class="muted">Pas encore disponible'+(err?' ('+esc(err)+')':'')+'. Cette mesure nécessite le plan Pro de Vercel.</p>';return}
+    var m={};rows.forEach(function(r){m[r.eventData]=r.visitors||r.count||0});
+    box.innerHTML=order.map(function(k,i){var v=m[k]||0,pc=total?Math.round(v/total*100):0;
+      return '<div class="funnel"><div>'+labels[i]+'</div><div class="track"><div class="fill" style="width:'+Math.min(100,Math.max(v?2:0,pc))+'%"></div></div><div class="n"><strong>'+nf.format(v)+'</strong> · '+pc+' %</div></div>'}).join('');
+  }
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function drawChart(rows,fmt){
+    var svg=$('svg'),W=svg.clientWidth||600,H=220,pl=36,pr=10,pb=24,pt=12,ns='http://www.w3.org/2000/svg';
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var max=Math.max.apply(null,rows.map(function(r){return r.v}).concat([1]));
+    var step=Math.pow(10,Math.floor(Math.log10(max)));var top=Math.ceil(max/step)*step;if(top%2)top+=step;
+    var iw=W-pl-pr,ih=H-pb-pt,n=rows.length;
+    function X(i){return pl+(n>1?i/(n-1)*iw:iw/2)}
+    function Y(v){return pt+ih-v/top*ih}
+    function el(nm,a){var e=document.createElementNS(ns,nm);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+    [0,top/2,top].forEach(function(v){var y=Y(v);el('line',{x1:pl,x2:W-pr,y1:y,y2:y,stroke:'#E6EDF2'});var t=el('text',{x:pl-6,y:y+4,'text-anchor':'end','font-size':11,fill:'#4A6070'});t.textContent=nf.format(Math.round(v))});
+    // courbe lissée sans dépassement (monotone)
+    var xs=rows.map(function(r,i){return X(i)}),ys=rows.map(function(r){return Y(r.v)});
+    var m=[],d=[];for(var i=0;i<n-1;i++)d.push((ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
+    for(i=0;i<n;i++){if(i===0)m.push(d[0]||0);else if(i===n-1)m.push(d[n-2]||0);else m.push(d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2)}
+    for(i=0;i<n-1;i++){if(d[i]===0){m[i]=0;m[i+1]=0;continue}var a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){var t3=3/Math.sqrt(h);m[i]=t3*a*d[i];m[i+1]=t3*b*d[i]}}
+    var path='M'+xs[0]+','+ys[0];
+    for(i=0;i<n-1;i++){var dx=(xs[i+1]-xs[i])/3;path+='C'+(xs[i]+dx)+','+(ys[i]+m[i]*dx)+' '+(xs[i+1]-dx)+','+(ys[i+1]-m[i+1]*dx)+' '+xs[i+1]+','+ys[i+1]}
+    el('path',{d:path+'L'+xs[n-1]+','+(pt+ih)+'L'+xs[0]+','+(pt+ih)+'Z',fill:'#2B6A99','fill-opacity':'0.08'});
+    el('path',{d:path,fill:'none',stroke:'#2B6A99','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+    var every=Math.ceil(n/6);
+    rows.forEach(function(r,i){if(i%every===0){var t=el('text',{x:X(i),y:H-6,'text-anchor':'middle','font-size':11,fill:'#4A6070'});t.textContent=fmt(r.k)}});
+    // survol : ligne verticale + point + bulle
+    var cross=el('line',{y1:pt,y2:pt+ih,stroke:'#9FB4C3','stroke-dasharray':'3 3',visibility:'hidden'});
+    var dot=el('circle',{r:5,fill:'#2B6A99',stroke:'#fff','stroke-width':2,visibility:'hidden'});
+    var hit=el('rect',{x:pl,y:pt,width:iw,height:ih,fill:'transparent'});
+    var tip=$('tip');
+    function move(e){var bb=svg.getBoundingClientRect();var px=(e.touches?e.touches[0].clientX:e.clientX)-bb.left;var i=Math.round((px-pl)/(iw||1)*(n-1));i=Math.max(0,Math.min(n-1,i));var r=rows[i];
+      cross.setAttribute('x1',xs[i]);cross.setAttribute('x2',xs[i]);cross.setAttribute('visibility','visible');
+      dot.setAttribute('cx',xs[i]);dot.setAttribute('cy',ys[i]);dot.setAttribute('visibility','visible');
+      tip.style.display='block';tip.textContent=fmt(r.k)+' · '+nf.format(r.v)+' visiteur'+(r.v>1?'s':'');tip.style.left=xs[i]+'px';tip.style.top=(ys[i]-6)+'px'}
+    function leave(){cross.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');tip.style.display='none'}
+    hit.addEventListener('mousemove',move);hit.addEventListener('touchstart',move,{passive:true});hit.addEventListener('touchmove',move,{passive:true});hit.addEventListener('mouseleave',leave);
+  }
+
+  $('login').addEventListener('submit',function(e){e.preventDefault();$('loginErr').textContent='';setPw($('pw').value);load()});
+  $('logout').addEventListener('click',function(){setPw(null);$('pw').value='';show(false)});
+  Array.prototype.forEach.call(document.querySelectorAll('.periods button'),function(btn){
+    btn.addEventListener('click',function(){days=+btn.dataset.d;Array.prototype.forEach.call(document.querySelectorAll('.periods button'),function(b){b.setAttribute('aria-pressed',b===btn?'true':'false')});load()});
+  });
+  window.addEventListener('resize',function(){if(last&&!$('app').classList.contains('hidden'))render(last)});
+  if(getPw())load();
+})();
+</script>
+</body>
+</html>

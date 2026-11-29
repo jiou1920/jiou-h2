@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>jiou — Energy shapes civilizations</title>
 <meta name="description" content="jiou: a new architecture for green hydrogen production, targeting under $1/kg. We are looking for a pioneering investor.">
-<link rel="alternate" hreflang="fr" href="https://jiou.ch/">
-<link rel="alternate" hreflang="en" href="https://jiou.ch/en/">
+<link rel="alternate" hreflang="fr" href="https://www.jiou.ch/">
+<link rel="alternate" hreflang="en" href="https://www.jiou.ch/en/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -14,6 +14,8 @@ body{margin:0;background:#2B6A99}
 a{color:#C8F7DD}a:hover{color:#8CEBBE}
 h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
 </style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <style>html{scroll-behavior:smooth}@media(max-width:640px){h1{font-size:44px!important}h2{font-size:32px!important}}</style>
 </head>
 <body>
@@ -184,5 +186,25 @@ h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
 </section>
 
 </div>
+<script>
+(function(){
+  function ev(name,data){try{window.va&&window.va('event',{name:name,data:data})}catch(e){}}
+  var lang=document.documentElement.lang||'fr';
+  // Temps de lecture : paliers atteints pendant que la page est visible
+  var paliers=[[10,'10 s'],[30,'30 s'],[60,'1 min'],[180,'3 min']],vu=0,i=0;
+  setInterval(function(){
+    if(document.visibilityState!=='visible'||i>=paliers.length)return;
+    vu++; if(vu>=paliers[i][0]){ev('temps',{palier:paliers[i][1],langue:lang});i++}
+  },1000);
+  // Profondeur de lecture : sections atteintes
+  var sections=[['these','1 · La thèse'],['recherche','2 · Investisseur'],['contact','3 · Contact']];
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){var s=e.target.getAttribute('data-sec');ev('lecture',{section:s,langue:lang});io.unobserve(e.target)}
+    })},{threshold:0.25});
+    sections.forEach(function(s){var el=document.getElementById(s[0]);if(el){el.setAttribute('data-sec',s[1]);io.observe(el)}});
+  }
+})();
+</script>
 </body>
 </html>
